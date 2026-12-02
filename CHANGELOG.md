@@ -5,6 +5,10 @@ Notable changes to Valet. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Fixed
+
+- A plugin's own visual (`data/integrations/<kind>.web.js`) on a `showcase` card stays mounted while its card refreshes, and new data reaches it through `update(data)`. It was torn down and mounted again on every refresh and every re-render of the page, so an iframe in it reloaded, an open drawer closed and its timers started over. ([#41](https://github.com/askvalet/valet/issues/41))
+
 ## [0.8.2] - 2026-11-28
 
 ### Fixed

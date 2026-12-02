@@ -1180,15 +1180,19 @@ function PluginVisual({ kind, data, run }: { kind: string; data: unknown; run?: 
 }
 
 /** The visual on the left, its numbers stacked on the right: big values, quiet labels, nothing else. */
-function Showcase({ card, run }: { card: ShowcaseCard; run?: RunAction }) {
-  const builtIn = VISUALS[card.visual.kind];
-  const V = builtIn ?? (card.visual.kind !== 'image' ? (p: { data: any; run?: RunAction }) => <PluginVisual kind={card.visual.kind} {...p} /> : undefined);
+export function Showcase({ card, run }: { card: ShowcaseCard; run?: RunAction }) {
+  const { kind, data } = card.visual, BuiltIn = VISUALS[kind];
+  // the same component type on every render, so a refresh reaches the visual as update(data); a component made here
+  // would be a new type each time, and React would tear the visual down and mount it again (#41)
+  const visual = BuiltIn || kind !== 'image'
+    ? (r?: RunAction) => BuiltIn ? <BuiltIn data={data} run={r} /> : <PluginVisual kind={kind} data={data} run={r} />
+    : undefined;
   // an interactive visual with no numbers of its own beside it lays itself out
-  if (V && !card.items.length) return <Suspense fallback={<Skeleton className="aspect-[4/3] w-full rounded-inset" />}><V data={card.visual.data} run={run} /></Suspense>;
+  if (visual && !card.items.length) return <Suspense fallback={<Skeleton className="aspect-[4/3] w-full rounded-inset" />}>{visual(run)}</Suspense>;
   return (
     <div className="grid items-center gap-x-6 gap-y-4 @md/card:grid-cols-[minmax(0,1fr)_150px]">
       <div className="min-w-0">
-        {V ? <Suspense fallback={<Skeleton className="aspect-square w-full rounded-inset" />}><V data={card.visual.data} /></Suspense>
+        {visual ? <Suspense fallback={<Skeleton className="aspect-square w-full rounded-inset" />}>{visual()}</Suspense>
           : card.visual.src ? <img src={card.visual.src} alt="" className="w-full rounded-hero object-cover" /> : null}
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-4 @md/card:grid-cols-1 @md/card:gap-y-5">

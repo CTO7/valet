@@ -8,13 +8,14 @@ import { renderToString } from 'react-dom/server';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { stateOf } from '../src/shared/cards.ts';
 import { checkCard } from '../src/shared/cards.schema.ts';
-import { Headlines, lineColor, MiniRing, siteOf, SummaryTile, Widget } from '../src/web/cards.tsx';
+import { Headlines, lineColor, MiniRing, Showcase, siteOf, SummaryTile, Widget } from '../src/web/cards.tsx';
 import { Counter, ElasticSlider, Flap, pose, RowSlot, rubber, Tick, useRows } from '../src/web/feel.tsx';
 import { byDay, CalendarView, headsUp, span, splitToday, Thermostat, WeatherCard } from '../src/web/home-cards.tsx';
 import HomeCase from '../src/web/visuals/home-case.tsx';
 import { batteryNote, heard, near, restoreGroups, restoreOf, unsettled, walls, wearNote, type PlanData, type PlanLight } from '../src/web/visuals/home-model.ts';
 import PcCase, { type PcCaseData } from '../src/web/visuals/pc-case.tsx';
-import type { ForecastCard, ThermostatCard } from '../src/shared/cards.ts';
+import type { ForecastCard, ShowcaseCard, ThermostatCard } from '../src/shared/cards.ts';
+import { Suspense, type ReactNode } from 'react';
 import { counted, LiveRings } from '../src/web/live.tsx';
 import { SAMPLES } from '../src/web/samples.ts';
 import { chartless, Heatmap, Race, standing, Waffle } from '../src/web/charts.tsx';
@@ -546,4 +547,20 @@ test('on the wall, a card on the touch list draws its controls for a finger; off
   assert.match(dial, /th-step press grid place-items-center rounded-full size-12/);
   assert.match(dial, /th-mode press[^"]*h-14/);
   assert.match(renderToString(<Thermostat card={th} run={run} />), /size-8/);
+});
+
+test('a showcase visual keeps its component type across refreshes, so a plugin visual is updated, not remounted (#41)', () => {
+  const visualOf = (n: ReactNode): unknown => {
+    if (!n || typeof n !== 'object' || !('props' in n)) return undefined;
+    const el = n as React.ReactElement<{ children?: ReactNode }>;
+    if (el.type === Suspense) return el.props.children;
+    for (const c of ([] as ReactNode[]).concat(el.props.children ?? [])) { const v = visualOf(c); if (v) return v; }
+  };
+  const typeOf = (card: ShowcaseCard) => (visualOf(Showcase({ card })) as React.ReactElement | undefined)?.type;
+  for (const items of [[], [{ label: 'Motion', value: 'none' }]]) {
+    const card = (n: number): ShowcaseCard => ({ type: 'showcase', title: 'Demo', visual: { kind: 'demo', data: { n } }, items });
+    const a = typeOf(card(1)), b = typeOf(card(2));
+    assert.ok(a, 'the plugin visual renders');
+    assert.equal(a, b);
+  }
 });
