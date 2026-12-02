@@ -5,6 +5,8 @@ Notable changes to Valet. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-02
+
 ### Fixed
 
 - A plugin's own visual (`data/integrations/<kind>.web.js`) on a `showcase` card stays mounted while its card refreshes, and new data reaches it through `update(data)`. It was torn down and mounted again on every refresh and every re-render of the page, so an iframe in it reloaded, an open drawer closed and its timers started over. ([#41](https://github.com/askvalet/valet/issues/41))
@@ -428,7 +430,8 @@ From an audit before the first release. Everyone signed in has to sign in once m
 - 3D models of the home and the PC, cameras, a thermostat and a calendar.
 - MCP servers as assistant tools, and single-file community integrations.
 
-[Unreleased]: https://github.com/askvalet/valet/compare/v0.8.2...HEAD
+[Unreleased]: https://github.com/askvalet/valet/compare/v0.8.3...HEAD
+[0.8.3]: https://github.com/askvalet/valet/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/askvalet/valet/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/askvalet/valet/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/askvalet/valet/compare/v0.7.0...v0.8.0
