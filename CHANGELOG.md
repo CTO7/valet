@@ -14,6 +14,7 @@ Notable changes to Valet. The format follows [Keep a Changelog](https://keepacha
 ### Changed
 
 - Dependency updates: Vite 8.3.8, Hono 4.13.20, Lucide 1.77, and the AI SDK's React hooks and Anthropic provider.
+- cross-spawn 7.1.2, used to start an MCP server over stdio, for [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m). The flaw is in spawning batch files on Windows, so Valet's Linux image wasn't exposed, but the update clears the audit.
 
 ## [0.8.2] - 2026-11-28
 
