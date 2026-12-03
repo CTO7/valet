@@ -201,9 +201,10 @@ export default function WallScreen() {
   const touch = () => { if (!wall) return; setHeld(Date.now() + wall.pause); setBusy(true); clearTimeout(calmed.current); calmed.current = setTimeout(() => setBusy(false), 5000); };
   useEffect(() => () => clearTimeout(calmed.current), []);
   // a swipe sideways turns the page, as the dots do; a tap or a press only holds it. Not while one page is pinned or
-  // taking over, and not with only one page to show
+  // taking over, not with only one page to show, and not from a `touch` control, so dragging the thermostat's ring
+  // sideways doesn't turn the page too
   const down = useRef<{ x: number; y: number; t: number } | null>(null);
-  const start = (e: React.PointerEvent) => { touch(); down.current = e.isPrimary ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null; };
+  const start = (e: React.PointerEvent) => { touch(); down.current = e.isPrimary && !(e.target as Element).closest('.wd-touch') ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null; };
   const end = (e: React.PointerEvent) => {
     const from = down.current; down.current = null;
     if (!from || !e.isPrimary || pinned >= 0 || taken !== NONE || may.length < 2) return;
